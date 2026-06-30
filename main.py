@@ -31,21 +31,22 @@ def build_engine() -> ForwardChainingEngine:
     return ForwardChainingEngine(rules, status_index)
 
 
-@asynccontextmanager
-async def lifespan(app: FastAPI):
+def get_engine() -> ForwardChainingEngine:
     global ENGINE
-    db.init_db()
-    if not db.is_seeded():
-        db.seed_db()
-    ENGINE = build_engine()
-    yield
-
+    if ENGINE is None:
+        try:
+            db.init_db()
+            if not db.is_seeded():
+                db.seed_db()
+        except Exception:
+            pass # Kalau database belum di-setup dengan benar di Vercel, jangan crash saat boot
+        ENGINE = build_engine()
+    return ENGINE
 
 app = FastAPI(
     title="Sistem Pakar Analisis Kualitas Ekstraksi Kopi",
     description="Forward Chaining, diagnosis 2 sumbu (ekstraksi & kekuatan) untuk V60.",
     version="2.0.0",
-    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -122,13 +123,14 @@ def list_rules():
 
 @app.post("/diagnosa", response_model=DiagnosaResponse, tags=["konsultasi"])
 def diagnosa(req: DiagnosaRequest):
-    if ENGINE is None:
+    eng = get_engine()
+    if eng is None:
         raise HTTPException(503, "Engine belum siap.")
     if not req.gejala:
         raise HTTPException(400, "Minimal pilih satu gejala.")
 
     params: Dict[str, Any] = req.params.model_dump()
-    hasil = ENGINE.infer(req.gejala, params)
+    hasil = eng.infer(req.gejala, params)
 
     diag = [{"kategori": d.kategori, "status_id": d.status_id,
              "label": d.label, "deskripsi": d.deskripsi} for d in hasil.diagnosa]
