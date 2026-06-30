@@ -24,6 +24,14 @@ from engine import ForwardChainingEngine
 
 ENGINE: Optional[ForwardChainingEngine] = None
 
+# Jalankan migration & seed saat modul pertama kali diload (cold start Vercel)
+try:
+    db.init_db()
+    if not db.is_seeded():
+        db.seed_db()
+except Exception as _e:
+    print(f"[WARN] DB init on startup failed: {_e}")
+
 
 def build_engine() -> ForwardChainingEngine:
     rules = db.load_rules()
@@ -34,12 +42,6 @@ def build_engine() -> ForwardChainingEngine:
 def get_engine() -> ForwardChainingEngine:
     global ENGINE
     if ENGINE is None:
-        try:
-            db.init_db()
-            if not db.is_seeded():
-                db.seed_db()
-        except Exception:
-            pass # Kalau database belum di-setup dengan benar di Vercel, jangan crash saat boot
         ENGINE = build_engine()
     return ENGINE
 
