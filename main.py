@@ -14,7 +14,7 @@ Dokumentasi interaktif (Swagger): http://127.0.0.1:8000/docs
 from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, APIRouter
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
@@ -47,7 +47,11 @@ app = FastAPI(
     title="Sistem Pakar Analisis Kualitas Ekstraksi Kopi",
     description="Forward Chaining, diagnosis 2 sumbu (ekstraksi & kekuatan) untuk V60.",
     version="2.0.0",
+    docs_url="/api/docs",
+    openapi_url="/api/openapi.json",
 )
+
+api = APIRouter(prefix="/api")
 
 app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
@@ -93,35 +97,35 @@ class DiagnosaResponse(BaseModel):
 
 
 # ---- endpoint ----
-@app.get("/ui", tags=["frontend"])
+@app.get("/", tags=["frontend"])
 def serve_ui():
     return FileResponse("index.html", media_type="text/html")
 
-@app.get("/", tags=["meta"])
+@api.get("/", tags=["meta"])
 def root():
     return {"nama": "Sistem Pakar Ekstraksi Kopi", "metode": "Forward Chaining",
-            "versi": "2.0.0", "dokumentasi": "/docs"}
+            "versi": "2.0.0", "dokumentasi": "/api/docs"}
 
 
-@app.get("/gejala", tags=["basis pengetahuan"])
+@api.get("/gejala", tags=["basis pengetahuan"])
 def list_gejala():
     return [{"id": g.id, "nama": g.nama, "kelompok": g.kelompok}
             for g in db.load_gejala()]
 
 
-@app.get("/status", tags=["basis pengetahuan"])
+@api.get("/status", tags=["basis pengetahuan"])
 def list_status():
     return [{"id": s.id, "label": s.label, "deskripsi": s.deskripsi,
              "kategori": s.kategori, "prioritas": s.prioritas}
             for s in db.load_status()]
 
 
-@app.get("/rules", tags=["basis pengetahuan"])
+@api.get("/rules", tags=["basis pengetahuan"])
 def list_rules():
     return db.load_rules_raw()
 
 
-@app.post("/diagnosa", response_model=DiagnosaResponse, tags=["konsultasi"])
+@api.post("/diagnosa", response_model=DiagnosaResponse, tags=["konsultasi"])
 def diagnosa(req: DiagnosaRequest):
     eng = get_engine()
     if eng is None:
@@ -155,20 +159,23 @@ def diagnosa(req: DiagnosaRequest):
     )
 
 
-@app.get("/riwayat", tags=["konsultasi"])
+@api.get("/riwayat", tags=["konsultasi"])
 def riwayat(limit: int = 50):
     return db.get_riwayat(limit)
 
 
-@app.delete("/riwayat", tags=["konsultasi"])
+@api.delete("/riwayat", tags=["konsultasi"])
 def hapus_riwayat():
     db.clear_riwayat()
     return {"pesan": "Riwayat dikosongkan."}
 
 
-@app.post("/admin/reseed", tags=["admin"])
+@api.post("/admin/reseed", tags=["admin"])
 def reseed():
     global ENGINE
     db.seed_db(force=True)
     ENGINE = build_engine()
     return {"pesan": "Basis pengetahuan di-reseed.", "jumlah_rule": len(db.load_rules())}
+
+
+app.include_router(api)
