@@ -78,6 +78,8 @@ def init_db() -> None:
     with get_conn() as conn:
         with conn.cursor() as cur:
             cur.execute(SCHEMA)
+            # Migration: tambah kolom yang mungkin belum ada di tabel lama
+            cur.execute("ALTER TABLE gejala ADD COLUMN IF NOT EXISTS kelompok TEXT;")
         conn.commit()
 
 def is_seeded() -> bool:
