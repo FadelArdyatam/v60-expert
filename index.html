@@ -1,285 +1,791 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sistem Pakar Ekstraksi Kopi — Konsultasi</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-  :root{
-    --espresso:#1f1611; --espresso-2:#2a1e16;
-    --crema:#f4ead9; --crema-dim:#e3d4bd;
-    --copper:#c87f3e; --copper-deep:#a8632a;
-    --ink:#2b2018; --ink-soft:#6b594a; --line:#d8c6ab;
-    --under:#5f8a3a; --under-bg:#eef3e2;
-    --over:#9b3b24; --over-bg:#f6e6df;
-    --ideal:#b8862b; --ideal-bg:#f7eeda;
-    --uneven:#6c5694; --uneven-bg:#efe9f5;
-    --lemah:#3f7d86; --lemah-bg:#e2f0f1;
-    --kuat:#7a4a25; --kuat-bg:#f0e6db;
-    --ok:#5f8a3a; --err:#9b3b24;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Inter',sans-serif;background:radial-gradient(1200px 500px at 80% -10%, #3a2a1d 0%, transparent 60%), var(--espresso);color:var(--crema);line-height:1.55;min-height:100vh;padding:clamp(16px,4vw,48px)}
-  .wrap{max-width:1080px;margin:0 auto}
-  header{margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
-  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--copper);margin-bottom:12px}
-  h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.05;letter-spacing:-.01em;max-width:16ch}
-  h1 em{font-style:italic;color:var(--copper)}
-  .conn{background:var(--espresso-2);border:1px solid #3a2a1d;border-radius:12px;padding:12px 14px;font-size:.78rem;min-width:240px}
-  .conn .row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--ink-soft);flex:none}
-  .dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)} .dot.err{background:var(--err)}
-  .conn label{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--crema-dim);letter-spacing:.05em}
-  .conn input{width:100%;margin-top:4px;background:var(--espresso);border:1px solid #463222;color:var(--crema);border-radius:7px;padding:7px 9px;font-family:'JetBrains Mono',monospace;font-size:.74rem}
-  .conn .stat{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--crema-dim)}
-  .tabs{display:flex;gap:6px;margin:8px 0 22px}
-  .tab{cursor:pointer;font-family:'JetBrains Mono',monospace;font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--crema-dim);background:transparent;border:1px solid transparent;padding:9px 16px;border-radius:9px}
-  .tab.on{background:var(--crema);color:var(--ink);font-weight:700}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-  @media(max-width:840px){.grid{grid-template-columns:1fr}}
-  .card{background:var(--crema);color:var(--ink);border-radius:16px;padding:24px;box-shadow:0 18px 40px -24px rgba(0,0,0,.6)}
-  .card h2{font-family:'Fraunces',serif;font-weight:600;font-size:1.15rem;margin-bottom:4px;display:flex;align-items:center;gap:10px}
-  .card .step{font-family:'JetBrains Mono',monospace;font-size:.66rem;background:var(--copper);color:#fff;border-radius:6px;padding:3px 7px;letter-spacing:.05em}
-  .card p.hint{color:var(--ink-soft);font-size:.85rem;margin-bottom:16px}
-  .group-label{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--copper-deep);margin:14px 0 8px}
-  .chips{display:flex;flex-wrap:wrap;gap:7px}
-  .chip{cursor:pointer;user-select:none;border:1.4px solid var(--line);background:#fff;color:var(--ink);font-size:.82rem;font-weight:500;padding:7px 12px;border-radius:10px;transition:.14s}
-  .chip:hover{border-color:var(--copper)} .chip.on{background:var(--ink);color:var(--crema);border-color:var(--ink)}
-  .param{margin-bottom:14px}
-  .param label{display:block;font-size:.82rem;font-weight:600;margin-bottom:6px}
-  .param select,.param input{width:100%;padding:9px 11px;border:1.4px solid var(--line);border-radius:9px;font-family:'Inter',sans-serif;font-size:.86rem;background:#fff;color:var(--ink)}
-  .param .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .run{width:100%;margin-top:20px;cursor:pointer;background:var(--copper);color:#fff;border:none;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;padding:14px;border-radius:11px;transition:.15s}
-  .run:hover{background:var(--copper-deep)} .run:disabled{opacity:.5;cursor:not-allowed}
-  #result{min-height:120px}
-  .empty{color:var(--ink-soft);font-size:.88rem;text-align:center;padding:40px 10px;border:1.5px dashed var(--line);border-radius:12px}
-  .verdict{border-radius:12px;padding:16px;margin-bottom:12px;border-left:6px solid}
-  .verdict .vcat{font-family:'JetBrains Mono',monospace;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7}
-  .verdict .vtitle{font-family:'Fraunces',serif;font-weight:600;font-size:1.18rem;margin:2px 0 5px}
-  .verdict p{font-size:.85rem}
-  .t-under{background:var(--under-bg);border-color:var(--under)} .t-under .vtitle{color:var(--under)}
-  .t-over{background:var(--over-bg);border-color:var(--over)} .t-over .vtitle{color:var(--over)}
-  .t-ideal{background:var(--ideal-bg);border-color:var(--ideal)} .t-ideal .vtitle{color:var(--ideal)}
-  .t-uneven{background:var(--uneven-bg);border-color:var(--uneven)} .t-uneven .vtitle{color:var(--uneven)}
-  .t-lemah{background:var(--lemah-bg);border-color:var(--lemah)} .t-lemah .vtitle{color:var(--lemah)}
-  .t-kuat{background:var(--kuat-bg);border-color:var(--kuat)} .t-kuat .vtitle{color:var(--kuat)}
-  .t-none{background:#f0e8da;border-color:var(--ink-soft)} .t-none .vtitle{color:var(--ink-soft)}
-  .saran-title{font-family:'JetBrains Mono',monospace;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--copper-deep);margin:14px 0 9px}
-  ul.saran{list-style:none}
-  ul.saran li{background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin-bottom:7px;font-size:.85rem;display:flex;gap:9px}
-  ul.saran li::before{content:"→";color:var(--copper);font-weight:700}
-  .trace-card{margin-top:22px}
-  .trace{font-family:'JetBrains Mono',monospace;font-size:.79rem;background:var(--espresso-2);color:var(--crema-dim);border-radius:12px;padding:18px;overflow-x:auto;min-height:60px}
-  .trace .ln{padding:3px 0;white-space:pre-wrap;opacity:0;animation:fade .3s forwards}
-  .t-fire{color:#f0c673} .t-fact{color:#9fc77f} .t-rule{color:var(--copper)} .t-meta{color:#7d6b5a}
-  @keyframes fade{to{opacity:1}}
-  #view-riwayat{display:none}
-  .rw-item{background:var(--crema);color:var(--ink);border-radius:12px;padding:16px 18px;margin-bottom:12px}
-  .rw-meta{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--ink-soft);margin-bottom:7px}
-  .rw-badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px}
-  .rw-badge{font-family:'JetBrains Mono',monospace;font-size:.62rem;padding:4px 8px;border-radius:7px;text-transform:uppercase;letter-spacing:.04em}
-  .rw-gejala{font-size:.83rem} .rw-fire{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--copper-deep);margin-top:5px}
-  .toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-  .btn-ghost{cursor:pointer;background:transparent;border:1px solid var(--line);color:var(--crema-dim);font-family:'JetBrains Mono',monospace;font-size:.7rem;padding:8px 13px;border-radius:8px}
-  .btn-ghost:hover{border-color:var(--copper);color:var(--copper)}
-  .banner{background:var(--over-bg);color:var(--over);border:1px solid var(--over);border-radius:10px;padding:12px 14px;font-size:.84rem;margin-bottom:18px;display:none}
-  .banner code{background:rgba(0,0,0,.08);padding:1px 5px;border-radius:4px;font-family:'JetBrains Mono',monospace}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistem Pakar Ekstraksi Kopi — Konsultasi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --espresso: #1f1611;
+      --espresso-2: #2a1e16;
+      --crema: #f4ead9;
+      --crema-dim: #e3d4bd;
+      --copper: #c87f3e;
+      --copper-deep: #a8632a;
+      --ink: #2b2018;
+      --ink-soft: #6b594a;
+      --line: #d8c6ab;
+      --under: #5f8a3a;
+      --under-bg: #eef3e2;
+      --over: #9b3b24;
+      --over-bg: #f6e6df;
+      --ideal: #b8862b;
+      --ideal-bg: #f7eeda;
+      --uneven: #6c5694;
+      --uneven-bg: #efe9f5;
+      --lemah: #3f7d86;
+      --lemah-bg: #e2f0f1;
+      --kuat: #7a4a25;
+      --kuat-bg: #f0e6db;
+      --ok: #5f8a3a;
+      --err: #9b3b24;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(1200px 500px at 80% -10%, #3a2a1d 0%, transparent 60%), var(--espresso);
+      color: var(--crema);
+      line-height: 1.55;
+      min-height: 100vh;
+      padding: clamp(16px, 4vw, 48px)
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto
+    }
+
+    header {
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap
+    }
+
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-bottom: 12px
+    }
+
+    h1 {
+      font-family: 'Fraunces', serif;
+      font-weight: 600;
+      font-size: clamp(1.7rem, 4vw, 2.6rem);
+      line-height: 1.05;
+      letter-spacing: -.01em;
+      max-width: 16ch
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--copper)
+    }
+
+    .conn {
+      background: var(--espresso-2);
+      border: 1px solid #3a2a1d;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: .78rem;
+      min-width: 240px
+    }
+
+    .conn .row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ink-soft);
+      flex: none
+    }
+
+    .dot.ok {
+      background: var(--ok);
+      box-shadow: 0 0 8px var(--ok)
+    }
+
+    .dot.err {
+      background: var(--err)
+    }
+
+    .conn label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .66rem;
+      color: var(--crema-dim);
+      letter-spacing: .05em
+    }
+
+    .conn input {
+      width: 100%;
+      margin-top: 4px;
+      background: var(--espresso);
+      border: 1px solid #463222;
+      color: var(--crema);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .74rem
+    }
+
+    .conn .stat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      color: var(--crema-dim)
+    }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 22px
+    }
+
+    .tab {
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .74rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--crema-dim);
+      background: transparent;
+      border: 1px solid transparent;
+      padding: 9px 16px;
+      border-radius: 9px
+    }
+
+    .tab.on {
+      background: var(--crema);
+      color: var(--ink);
+      font-weight: 700
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px
+    }
+
+    @media(max-width:840px) {
+      .grid {
+        grid-template-columns: 1fr
+      }
+    }
+
+    .card {
+      background: var(--crema);
+      color: var(--ink);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .6)
+    }
+
+    .card h2 {
+      font-family: 'Fraunces', serif;
+      font-weight: 600;
+      font-size: 1.15rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px
+    }
+
+    .card .step {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .66rem;
+      background: var(--copper);
+      color: #fff;
+      border-radius: 6px;
+      padding: 3px 7px;
+      letter-spacing: .05em
+    }
+
+    .card p.hint {
+      color: var(--ink-soft);
+      font-size: .85rem;
+      margin-bottom: 16px
+    }
+
+    .group-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .66rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--copper-deep);
+      margin: 14px 0 8px
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px
+    }
+
+    .chip {
+      cursor: pointer;
+      user-select: none;
+      border: 1.4px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: .82rem;
+      font-weight: 500;
+      padding: 7px 12px;
+      border-radius: 10px;
+      transition: .14s
+    }
+
+    .chip:hover {
+      border-color: var(--copper)
+    }
+
+    .chip.on {
+      background: var(--ink);
+      color: var(--crema);
+      border-color: var(--ink)
+    }
+
+    .param {
+      margin-bottom: 14px
+    }
+
+    .param label {
+      display: block;
+      font-size: .82rem;
+      font-weight: 600;
+      margin-bottom: 6px
+    }
+
+    .param select,
+    .param input {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1.4px solid var(--line);
+      border-radius: 9px;
+      font-family: 'Inter', sans-serif;
+      font-size: .86rem;
+      background: #fff;
+      color: var(--ink)
+    }
+
+    .param .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px
+    }
+
+    .run {
+      width: 100%;
+      margin-top: 20px;
+      cursor: pointer;
+      background: var(--copper);
+      color: #fff;
+      border: none;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: .82rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      padding: 14px;
+      border-radius: 11px;
+      transition: .15s
+    }
+
+    .run:hover {
+      background: var(--copper-deep)
+    }
+
+    .run:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    #result {
+      min-height: 120px
+    }
+
+    .empty {
+      color: var(--ink-soft);
+      font-size: .88rem;
+      text-align: center;
+      padding: 40px 10px;
+      border: 1.5px dashed var(--line);
+      border-radius: 12px
+    }
+
+    .verdict {
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-left: 6px solid
+    }
+
+    .verdict .vcat {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      opacity: .7
+    }
+
+    .verdict .vtitle {
+      font-family: 'Fraunces', serif;
+      font-weight: 600;
+      font-size: 1.18rem;
+      margin: 2px 0 5px
+    }
+
+    .verdict p {
+      font-size: .85rem
+    }
+
+    .t-under {
+      background: var(--under-bg);
+      border-color: var(--under)
+    }
+
+    .t-under .vtitle {
+      color: var(--under)
+    }
+
+    .t-over {
+      background: var(--over-bg);
+      border-color: var(--over)
+    }
+
+    .t-over .vtitle {
+      color: var(--over)
+    }
+
+    .t-ideal {
+      background: var(--ideal-bg);
+      border-color: var(--ideal)
+    }
+
+    .t-ideal .vtitle {
+      color: var(--ideal)
+    }
+
+    .t-uneven {
+      background: var(--uneven-bg);
+      border-color: var(--uneven)
+    }
+
+    .t-uneven .vtitle {
+      color: var(--uneven)
+    }
+
+    .t-lemah {
+      background: var(--lemah-bg);
+      border-color: var(--lemah)
+    }
+
+    .t-lemah .vtitle {
+      color: var(--lemah)
+    }
+
+    .t-kuat {
+      background: var(--kuat-bg);
+      border-color: var(--kuat)
+    }
+
+    .t-kuat .vtitle {
+      color: var(--kuat)
+    }
+
+    .t-none {
+      background: #f0e8da;
+      border-color: var(--ink-soft)
+    }
+
+    .t-none .vtitle {
+      color: var(--ink-soft)
+    }
+
+    .saran-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .66rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--copper-deep);
+      margin: 14px 0 9px
+    }
+
+    ul.saran {
+      list-style: none
+    }
+
+    ul.saran li {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 9px 12px;
+      margin-bottom: 7px;
+      font-size: .85rem;
+      display: flex;
+      gap: 9px
+    }
+
+    ul.saran li::before {
+      content: "→";
+      color: var(--copper);
+      font-weight: 700
+    }
+
+    .trace-card {
+      margin-top: 22px
+    }
+
+    .trace {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .79rem;
+      background: var(--espresso-2);
+      color: var(--crema-dim);
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      min-height: 60px
+    }
+
+    .trace .ln {
+      padding: 3px 0;
+      white-space: pre-wrap;
+      opacity: 0;
+      animation: fade .3s forwards
+    }
+
+    .t-fire {
+      color: #f0c673
+    }
+
+    .t-fact {
+      color: #9fc77f
+    }
+
+    .t-rule {
+      color: var(--copper)
+    }
+
+    .t-meta {
+      color: #7d6b5a
+    }
+
+    @keyframes fade {
+      to {
+        opacity: 1
+      }
+    }
+
+    #view-riwayat {
+      display: none
+    }
+
+    .rw-item {
+      background: var(--crema);
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 12px
+    }
+
+    .rw-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      color: var(--ink-soft);
+      margin-bottom: 7px
+    }
+
+    .rw-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 7px
+    }
+
+    .rw-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .62rem;
+      padding: 4px 8px;
+      border-radius: 7px;
+      text-transform: uppercase;
+      letter-spacing: .04em
+    }
+
+    .rw-gejala {
+      font-size: .83rem
+    }
+
+    .rw-fire {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      color: var(--copper-deep);
+      margin-top: 5px
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px
+    }
+
+    .btn-ghost {
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--crema-dim);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .7rem;
+      padding: 8px 13px;
+      border-radius: 8px
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--copper);
+      color: var(--copper)
+    }
+
+    .banner {
+      background: var(--over-bg);
+      color: var(--over);
+      border: 1px solid var(--over);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: .84rem;
+      margin-bottom: 18px;
+      display: none
+    }
+
+    .banner code {
+      background: rgba(0, 0, 0, .08);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace
+    }
+  </style>
 </head>
+
 <body>
-<div class="wrap">
-  <header>
-    <div>
-      <div class="eyebrow">Sistem Pakar · Forward Chaining</div>
-      <h1>Konsultasi <em>Ekstraksi Kopi</em></h1>
-    </div>
-    <div class="conn">
-      <div class="row"><span class="dot" id="dot"></span><span class="stat" id="connStat">Mengecek koneksi…</span></div>
-      <label>API base URL</label>
-      <input id="apiUrl" value="http://127.0.0.1:8000">
-    </div>
-  </header>
-
-  <div class="tabs">
-    <button class="tab on" data-view="konsultasi">Konsultasi</button>
-    <button class="tab" data-view="riwayat">Riwayat</button>
-  </div>
-
-  <div class="banner" id="banner">
-    Tidak bisa terhubung ke backend. Jalankan API: <code>uvicorn main:app --reload</code>, lalu cek URL di kanan atas.
-  </div>
-
-  <div id="view-konsultasi">
-    <div class="grid">
-      <div class="card">
-        <h2><span class="step">INPUT</span> Karakteristik Rasa</h2>
-        <p class="hint">Pilih semua rasa yang kamu rasakan. Parameter seduh opsional, untuk koreksi spesifik.</p>
-        <div id="chips"><span class="stat" style="color:var(--ink-soft)">memuat gejala…</span></div>
-        <div class="group-label" style="margin-top:18px">Parameter seduh (opsional)</div>
-        <div class="param">
-          <label>Ukuran gilingan</label>
-          <select id="grind"><option value="">— tidak tahu —</option><option value="kasar">Kasar</option><option value="sedang">Sedang</option><option value="halus">Halus</option></select>
-        </div>
-        <div class="param row">
-          <div><label>Suhu air (°C)</label><input type="number" id="temp" placeholder="mis. 93"></div>
-          <div><label>Waktu (detik)</label><input type="number" id="time" placeholder="mis. 150"></div>
-        </div>
-        <button class="run" id="run">▸ Jalankan Inferensi</button>
-      </div>
-
-      <div class="card">
-        <h2><span class="step">OUTPUT</span> Hasil Diagnosis</h2>
-        <p class="hint">Diagnosis 2 sumbu: <b>ekstraksi</b> &amp; <b>kekuatan</b>, beserta rekomendasi.</p>
-        <div id="result"><div class="empty">Belum ada inferensi.<br>Pilih rasa lalu tekan <b>Jalankan Inferensi</b>.</div></div>
-      </div>
-    </div>
-
-    <div class="card trace-card">
-      <h2><span class="step">ENGINE</span> Jejak Penalaran (dari backend)</h2>
-      <p class="hint">Tiap baris dikirim langsung oleh API (<code>response.trace</code>) — bukti forward chaining berjalan langkah demi langkah.</p>
-      <div class="trace" id="trace"><span class="t-meta">// menunggu inferensi…</span></div>
-    </div>
-  </div>
-
-  <div id="view-riwayat">
-    <div class="toolbar">
-      <span class="eyebrow" style="margin:0">Riwayat konsultasi tersimpan di database</span>
+  <div class="wrap">
+    <header>
       <div>
-        <button class="btn-ghost" id="refreshRw">↻ Muat ulang</button>
-        <button class="btn-ghost" id="clearRw">Kosongkan</button>
+        <div class="eyebrow">Sistem Pakar · Forward Chaining</div>
+        <h1>Konsultasi <em>Ekstraksi Kopi</em></h1>
+      </div>
+      <div class="conn">
+        <div class="row"><span class="dot" id="dot"></span><span class="stat" id="connStat">Mengecek koneksi…</span>
+        </div>
+        <label>API base URL</label>
+        <input id="apiUrl" value="http://127.0.0.1:8000">
+      </div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab on" data-view="konsultasi">Konsultasi</button>
+      <button class="tab" data-view="riwayat">Riwayat</button>
+    </div>
+
+    <div class="banner" id="banner">
+      Tidak bisa terhubung ke backend. Jalankan API: <code>uvicorn main:app --reload</code>, lalu cek URL di kanan atas.
+    </div>
+
+    <div id="view-konsultasi">
+      <div class="grid">
+        <div class="card">
+          <h2><span class="step">INPUT</span> Karakteristik Rasa</h2>
+          <p class="hint">Pilih semua rasa yang kamu rasakan. Parameter seduh opsional, untuk koreksi spesifik.</p>
+          <div id="chips"><span class="stat" style="color:var(--ink-soft)">memuat gejala…</span></div>
+          <div class="group-label" style="margin-top:18px">Parameter seduh (opsional)</div>
+          <div class="param">
+            <label>Ukuran gilingan</label>
+            <select id="grind">
+              <option value="">— tidak tahu —</option>
+              <option value="kasar">Kasar</option>
+              <option value="sedang">Sedang</option>
+              <option value="halus">Halus</option>
+            </select>
+          </div>
+          <div class="param row">
+            <div><label>Suhu air (°C)</label><input type="number" id="temp" placeholder="mis. 93"></div>
+            <div><label>Waktu (detik)</label><input type="number" id="time" placeholder="mis. 150"></div>
+          </div>
+          <button class="run" id="run">▸ Jalankan Inferensi</button>
+        </div>
+
+        <div class="card">
+          <h2><span class="step">OUTPUT</span> Hasil Diagnosis</h2>
+          <p class="hint">Diagnosis 2 sumbu: <b>ekstraksi</b> &amp; <b>kekuatan</b>, beserta rekomendasi.</p>
+          <div id="result">
+            <div class="empty">Belum ada inferensi.<br>Pilih rasa lalu tekan <b>Jalankan Inferensi</b>.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card trace-card">
+        <h2><span class="step">ENGINE</span> Jejak Penalaran (dari backend)</h2>
+        <p class="hint">Tiap baris dikirim langsung oleh API (<code>response.trace</code>) — bukti forward chaining
+          berjalan langkah demi langkah.</p>
+        <div class="trace" id="trace"><span class="t-meta">// menunggu inferensi…</span></div>
       </div>
     </div>
-    <div id="rwList"><div class="empty">memuat…</div></div>
+
+    <div id="view-riwayat">
+      <div class="toolbar">
+        <span class="eyebrow" style="margin:0">Riwayat konsultasi tersimpan</span>
+        <div>
+          <button class="btn-ghost" id="refreshRw">↻ Muat ulang</button>
+          <button class="btn-ghost" id="clearRw">Kosongkan</button>
+        </div>
+      </div>
+      <div id="rwList">
+        <div class="empty">memuat…</div>
+      </div>
+    </div>
   </div>
-</div>
 
-<script>
-const $ = s => document.querySelector(s);
-const api = () => $('#apiUrl').value.replace(/\/+$/,'');
-const selected = new Set();
+  <script>
+    const $ = s => document.querySelector(s);
+    const api = () => $('#apiUrl').value.replace(/\/+$/, '');
+    const selected = new Set();
 
-/* peta status_id -> kelas warna (tone) */
-function tone(id){
-  if(id.startsWith('ekstr_under')) return 'under';
-  if(id.startsWith('ekstr_over'))  return 'over';
-  if(id==='ekstr_ideal')           return 'ideal';
-  if(id==='ekstr_uneven')          return 'uneven';
-  if(id==='kuat_lemah')            return 'lemah';
-  if(id==='kuat_kuat')             return 'kuat';
-  if(id==='kuat_seimbang')         return 'ideal';
-  return 'none';
-}
+    /* peta status_id -> kelas warna (tone) */
+    function tone(id) {
+      if (id.startsWith('ekstr_under')) return 'under';
+      if (id.startsWith('ekstr_over')) return 'over';
+      if (id === 'ekstr_ideal') return 'ideal';
+      if (id === 'ekstr_uneven') return 'uneven';
+      if (id === 'kuat_lemah') return 'lemah';
+      if (id === 'kuat_kuat') return 'kuat';
+      if (id === 'kuat_seimbang') return 'ideal';
+      return 'none';
+    }
 
-async function checkConnection(){
-  try{
-    const r = await fetch(api()+'/'); if(!r.ok) throw 0;
-    $('#dot').className='dot ok'; $('#connStat').textContent='Terhubung ke backend';
-    $('#banner').style.display='none'; loadGejala(); return true;
-  }catch(e){
-    $('#dot').className='dot err'; $('#connStat').textContent='Backend tidak terjangkau';
-    $('#banner').style.display='block'; return false;
-  }
-}
+    async function checkConnection() {
+      try {
+        const r = await fetch(api() + '/'); if (!r.ok) throw 0;
+        $('#dot').className = 'dot ok'; $('#connStat').textContent = 'Terhubung ke backend';
+        $('#banner').style.display = 'none'; loadGejala(); return true;
+      } catch (e) {
+        $('#dot').className = 'dot err'; $('#connStat').textContent = 'Backend tidak terjangkau';
+        $('#banner').style.display = 'block'; return false;
+      }
+    }
 
-async function loadGejala(){
-  try{
-    const data = await (await fetch(api()+'/gejala')).json();
-    const grup = {};
-    data.forEach(g=>{ (grup[g.kelompok||'Lainnya'] ||= []).push(g); });
-    const box = $('#chips'); box.innerHTML='';
-    Object.entries(grup).forEach(([nama,items])=>{
-      const lbl=document.createElement('div'); lbl.className='group-label'; lbl.textContent=nama; box.appendChild(lbl);
-      const row=document.createElement('div'); row.className='chips';
-      items.forEach(g=>{
-        const c=document.createElement('div'); c.className='chip'; c.textContent=g.nama; c.dataset.id=g.id;
-        c.onclick=()=>{ c.classList.toggle('on'); c.classList.contains('on')?selected.add(g.id):selected.delete(g.id); };
-        row.appendChild(c);
+    async function loadGejala() {
+      try {
+        const data = await (await fetch(api() + '/gejala')).json();
+        const grup = {};
+        data.forEach(g => { (grup[g.kelompok || 'Lainnya'] ||= []).push(g); });
+        const box = $('#chips'); box.innerHTML = '';
+        Object.entries(grup).forEach(([nama, items]) => {
+          const lbl = document.createElement('div'); lbl.className = 'group-label'; lbl.textContent = nama; box.appendChild(lbl);
+          const row = document.createElement('div'); row.className = 'chips';
+          items.forEach(g => {
+            const c = document.createElement('div'); c.className = 'chip'; c.textContent = g.nama; c.dataset.id = g.id;
+            c.onclick = () => { c.classList.toggle('on'); c.classList.contains('on') ? selected.add(g.id) : selected.delete(g.id); };
+            row.appendChild(c);
+          });
+          box.appendChild(row);
+        });
+      } catch (e) { $('#chips').innerHTML = '<span class="stat" style="color:var(--err)">gagal memuat gejala</span>'; }
+    }
+
+    async function runInference() {
+      if (selected.size === 0) { renderResult(null); renderTrace([['meta', '// belum ada gejala dipilih']]); return; }
+      const btn = $('#run'); btn.disabled = true; btn.textContent = 'memproses…';
+      const params = { grind: $('#grind').value || null, temp: $('#temp').value !== '' ? Number($('#temp').value) : null, time: $('#time').value !== '' ? Number($('#time').value) : null };
+      try {
+        const r = await fetch(api() + '/diagnosa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ gejala: [...selected], params }) });
+        if (!r.ok) { const e = await r.json(); throw new Error(e.detail || 'error'); }
+        const d = await r.json();
+        renderResult(d); renderTrace(parseTrace(d.trace));
+
+        // Hapus state/form
+        selected.clear();
+        document.querySelectorAll('.chip.on').forEach(c => c.classList.remove('on'));
+        $('#grind').value = '';
+        $('#temp').value = '';
+        $('#time').value = '';
+      } catch (e) { renderResult(null); renderTrace([['meta', '// gagal: ' + e.message]]); }
+      finally { btn.disabled = false; btn.textContent = '▸ Jalankan Inferensi'; }
+    }
+
+    function renderResult(d) {
+      const el = $('#result');
+      if (!d || selected.size === 0) { el.innerHTML = '<div class="empty">Belum ada rasa dipilih.</div>'; return; }
+      if (!d.konklusif) {
+        el.innerHTML = '<div class="verdict t-none"><div class="vcat">tidak konklusif</div><div class="vtitle">Belum cukup pola</div><p>Kombinasi rasa belum cocok dengan rule manapun. Coba tambah karakter rasa yang lebih dominan.</p></div>';
+        return;
+      }
+      let html = '';
+      d.diagnosa.forEach(x => {
+        html += `<div class="verdict t-${tone(x.status_id)}"><div class="vcat">sumbu ${x.kategori}</div><div class="vtitle">${x.label}</div><p>${x.deskripsi}</p></div>`;
       });
-      box.appendChild(row);
-    });
-  }catch(e){ $('#chips').innerHTML='<span class="stat" style="color:var(--err)">gagal memuat gejala</span>'; }
-}
+      if (d.saran.length) {
+        html += '<div class="saran-title">Rekomendasi koreksi</div><ul class="saran">';
+        d.saran.forEach(s => html += `<li>${s}</li>`); html += '</ul>';
+      }
+      el.innerHTML = html;
+    }
 
-async function runInference(){
-  if(selected.size===0){ renderResult(null); renderTrace([['meta','// belum ada gejala dipilih']]); return; }
-  const btn=$('#run'); btn.disabled=true; btn.textContent='memproses…';
-  const params={ grind:$('#grind').value||null, temp:$('#temp').value!==''?Number($('#temp').value):null, time:$('#time').value!==''?Number($('#time').value):null };
-  try{
-    const r = await fetch(api()+'/diagnosa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({gejala:[...selected],params})});
-    if(!r.ok){ const e=await r.json(); throw new Error(e.detail||'error'); }
-    const d = await r.json();
-    renderResult(d); renderTrace(parseTrace(d.trace));
-  }catch(e){ renderResult(null); renderTrace([['meta','// gagal: '+e.message]]); }
-  finally{ btn.disabled=false; btn.textContent='▸ Jalankan Inferensi'; }
-}
+    function parseTrace(lines) {
+      return lines.map(t => {
+        if (t.includes('[FIRE]')) return ['fire', t];
+        if (t.includes('fakta baru') || t.includes('Konklusi per kategori')) return ['fact', t];
+        if (t.includes('rekomendasi')) return ['rule', t];
+        return ['meta', t];
+      });
+    }
+    function renderTrace(rows) {
+      const el = $('#trace'); el.innerHTML = '';
+      rows.forEach((r, i) => { const d = document.createElement('div'); d.className = 'ln t-' + r[0]; d.textContent = r[1]; d.style.animationDelay = (i * 0.035) + 's'; el.appendChild(d); });
+    }
 
-function renderResult(d){
-  const el=$('#result');
-  if(!d || selected.size===0){ el.innerHTML='<div class="empty">Belum ada rasa dipilih.</div>'; return; }
-  if(!d.konklusif){
-    el.innerHTML='<div class="verdict t-none"><div class="vcat">tidak konklusif</div><div class="vtitle">Belum cukup pola</div><p>Kombinasi rasa belum cocok dengan rule manapun. Coba tambah karakter rasa yang lebih dominan.</p></div>';
-    return;
-  }
-  let html='';
-  d.diagnosa.forEach(x=>{
-    html+=`<div class="verdict t-${tone(x.status_id)}"><div class="vcat">sumbu ${x.kategori}</div><div class="vtitle">${x.label}</div><p>${x.deskripsi}</p></div>`;
-  });
-  if(d.saran.length){
-    html+='<div class="saran-title">Rekomendasi koreksi</div><ul class="saran">';
-    d.saran.forEach(s=>html+=`<li>${s}</li>`); html+='</ul>';
-  }
-  el.innerHTML=html;
-}
-
-function parseTrace(lines){
-  return lines.map(t=>{
-    if(t.includes('[FIRE]')) return ['fire',t];
-    if(t.includes('fakta baru')||t.includes('Konklusi per kategori')) return ['fact',t];
-    if(t.includes('rekomendasi')) return ['rule',t];
-    return ['meta',t];
-  });
-}
-function renderTrace(rows){
-  const el=$('#trace'); el.innerHTML='';
-  rows.forEach((r,i)=>{ const d=document.createElement('div'); d.className='ln t-'+r[0]; d.textContent=r[1]; d.style.animationDelay=(i*0.035)+'s'; el.appendChild(d); });
-}
-
-async function loadRiwayat(){
-  const box=$('#rwList'); box.innerHTML='<div class="empty">memuat…</div>';
-  try{
-    const data=await (await fetch(api()+'/riwayat')).json();
-    if(!data.length){ box.innerHTML='<div class="empty">Belum ada riwayat konsultasi.</div>'; return; }
-    box.innerHTML='';
-    data.forEach(r=>{
-      const badges=(r.diagnosa||[]).map(x=>`<span class="rw-badge t-${tone(x.status_id)}">${x.label}</span>`).join('') || '<span class="rw-badge t-none">tidak konklusif</span>';
-      const el=document.createElement('div'); el.className='rw-item';
-      el.innerHTML=`
+    async function loadRiwayat() {
+      const box = $('#rwList'); box.innerHTML = '<div class="empty">memuat…</div>';
+      try {
+        const data = await (await fetch(api() + '/riwayat')).json();
+        if (!data.length) { box.innerHTML = '<div class="empty">Belum ada riwayat konsultasi.</div>'; return; }
+        box.innerHTML = '';
+        data.forEach(r => {
+          const badges = (r.diagnosa || []).map(x => `<span class="rw-badge t-${tone(x.status_id)}">${x.label}</span>`).join('') || '<span class="rw-badge t-none">tidak konklusif</span>';
+          const el = document.createElement('div'); el.className = 'rw-item';
+          el.innerHTML = `
         <div class="rw-meta">#${r.id} · ${r.waktu}</div>
         <div class="rw-badges">${badges}</div>
-        <div class="rw-gejala"><b>Gejala:</b> ${r.gejala.join(', ')||'-'}</div>
-        ${r.fired_rules.length?`<div class="rw-fire">rule fire: ${r.fired_rules.join(', ')}</div>`:''}`;
-      box.appendChild(el);
-    });
-  }catch(e){ box.innerHTML='<div class="empty" style="color:var(--err)">gagal memuat riwayat</div>'; }
-}
+        <div class="rw-gejala"><b>Gejala:</b> ${r.gejala.join(', ') || '-'}</div>
+        ${r.fired_rules.length ? `<div class="rw-fire">rule fire: ${r.fired_rules.join(', ')}</div>` : ''}`;
+          box.appendChild(el);
+        });
+      } catch (e) { box.innerHTML = '<div class="empty" style="color:var(--err)">gagal memuat riwayat</div>'; }
+    }
 
-document.querySelectorAll('.tab').forEach(t=>{
-  t.onclick=()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on')); t.classList.add('on');
-    const v=t.dataset.view;
-    $('#view-konsultasi').style.display = v==='konsultasi'?'block':'none';
-    $('#view-riwayat').style.display    = v==='riwayat'?'block':'none';
-    if(v==='riwayat') loadRiwayat();
-  };
-});
-$('#run').onclick=runInference;
-$('#refreshRw').onclick=loadRiwayat;
-$('#clearRw').onclick=async()=>{ if(confirm('Kosongkan semua riwayat?')){ await fetch(api()+'/riwayat',{method:'DELETE'}); loadRiwayat(); } };
-$('#apiUrl').onchange=checkConnection;
-checkConnection();
-</script>
+    document.querySelectorAll('.tab').forEach(t => {
+      t.onclick = () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('on')); t.classList.add('on');
+        const v = t.dataset.view;
+        $('#view-konsultasi').style.display = v === 'konsultasi' ? 'block' : 'none';
+        $('#view-riwayat').style.display = v === 'riwayat' ? 'block' : 'none';
+        if (v === 'riwayat') loadRiwayat();
+      };
+    });
+    $('#run').onclick = runInference;
+    $('#refreshRw').onclick = loadRiwayat;
+    $('#clearRw').onclick = async () => { if (confirm('Kosongkan semua riwayat?')) { await fetch(api() + '/riwayat', { method: 'DELETE' }); loadRiwayat(); } };
+    $('#apiUrl').onchange = checkConnection;
+    checkConnection();
+  </script>
 </body>
+
 </html>
